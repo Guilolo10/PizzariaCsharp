@@ -23,16 +23,20 @@ namespace Pizzaria1.pizzaria
 
                 MySqlDataReader rdr = comando.ExecuteReader();
 
+                usuario u = null;
+
                 if (rdr.Read())
                 {
-                    usuario u = new usuario();
+                    u = new usuario();
                     u.id = rdr.GetInt32("id");
                     u.Login = rdr.GetString("Login");
                     u.Senha = rdr.GetString("Senha");
-                    return u;
                 }
-                return null;
 
+                rdr.Close();
+                conexao.Close();
+
+                return u;
             }
             catch (Exception ex)
             {
@@ -40,6 +44,7 @@ namespace Pizzaria1.pizzaria
                 return null;
             }
         }
+
 
     }
 }

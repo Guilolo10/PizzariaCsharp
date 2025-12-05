@@ -9,7 +9,8 @@ namespace Pizzaria1.pizzaria
 {
     public static class databaseconfig
     {
-        public static String ConectionString = "server=localhost;user id=root;root=;database=pizzaria;";
+        public static String ConectionString = "server=localhost;user id=root;password=root;database=pizzaria;";
+
 
         public static MySqlConnection GetConnection()
         {
