@@ -6,15 +6,11 @@ using System.Threading.Tasks;
 
 namespace Pizzaria1.pizzaria
 {
-    public class pizza
+  
+    public class Pizza
     {
-        public int id { get; set; }
-       public string Sabor { get; set; }
-        public string Preco { get; set; }
-        public pizza()
-        {
-            Sabor = "";
-            Preco = "";
-        }
+        public int Id { get; set; }
+        public string Sabor { get; set; }
+        public double Preco { get; set; }
     }
-}
+}  

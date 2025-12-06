@@ -4,19 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Pizzaria1.pizzaria
+namespace PizzariaApp
 {
-    public class usuario
+    public class Usuario
     {
-        public int id { get; set; }
-        public String Login { get; set; }
-        public String Senha { get; set; }
-
-        public usuario()
-        {
-            Login = "";
-            Senha = "";
-
-        }
+        public int Id { get; set; }
+        public string Login { get; set; }
+        public string Senha { get; set; }
     }
 }

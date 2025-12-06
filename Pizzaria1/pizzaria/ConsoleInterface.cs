@@ -1,30 +1,32 @@
+using MySql.Data.MySqlClient;
+using Pizzaria1.pizzaria;
+using Pizzaria1.pizzaria.PizzariaApp;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using MySql.Data.MySqlClient;
 
-namespace Pizzaria1.pizzaria
+namespace PizzariaApp
 {
     public static class ConsoleInterface
     {
         public static void Start()
         {
-            Console.WriteLine("Sistema Pizzaria");
-         
-            if (!Login())
+            Console.WriteLine("SISTEMA PIZZARIA");
+
+            if (!FazerLogin())
             {
-                Console.WriteLine("Falha no login. Encerrando.");
+                Console.WriteLine("Login inválido. Encerrando.");
                 return;
             }
 
             while (true)
             {
-                Console.WriteLine();
-                Console.WriteLine("1 - Listar pizzas");
-                Console.WriteLine("2 - Nova pizza");
+                Console.WriteLine("\n1 - Listar pizzas");
+                Console.WriteLine("2 - Criar pizza");
                 Console.WriteLine("3 - Editar pizza");
                 Console.WriteLine("4 - Sair");
-                Console.Write("Escolha: ");
+                Console.Write("Opção: ");
+
                 string op = Console.ReadLine();
 
                 switch (op)
@@ -38,189 +40,72 @@ namespace Pizzaria1.pizzaria
             }
         }
 
-        private static bool Login()
+        private static bool FazerLogin()
         {
             Console.Write("Login: ");
             string login = Console.ReadLine();
+
             Console.Write("Senha: ");
-            string senha = ReadPassword();
+            string senha = Console.ReadLine();
 
-            usuarioDAO dao = new usuarioDAO();
-            usuario u = dao.Login(login, senha);
+            UsuarioDAO dao = new UsuarioDAO();
+            Usuario u = dao.Login(login, senha);
 
-            if (u != null)
-            {
-                Console.WriteLine("Login realizado com sucesso." + u.Login);
-                return true;
-            }
-
-            Console.WriteLine("Login ou senha inválidos.");
-            return false;
-        }
-
-        private static string ReadPassword()
-        {
-            
-            if (Console.IsInputRedirected)
-            {
-                return Console.ReadLine();
-            }
-
-            try
-            {
-                var sb = new StringBuilder();
-                while (true)
-                {
-                    var key = Console.ReadKey(true); 
-                    if (key.Key == ConsoleKey.Enter)
-                        break;
-
-                    if (key.Key == ConsoleKey.Backspace)
-                    {
-                        if (sb.Length > 0)
-                        {
-                            sb.Length -= 1;
-                            Console.Write("\b \b");
-                        }
-                    }
-                    else if (!char.IsControl(key.KeyChar))
-                    {
-                        sb.Append(key.KeyChar);
-                        Console.Write("*");
-                    }
-                }
-
-                Console.WriteLine();
-                return sb.ToString();
-            }
-            catch (InvalidOperationException)
-            {
-                return Console.ReadLine();
-            }
+            return u != null;
         }
 
         private static void ListarPizzas()
         {
-            try
-            {
-                MySqlConnection cn = databaseconfig.GetConnection();
-                string sql = "SELECT * FROM pizzas";
-                MySqlCommand cmd = new MySqlCommand(sql, cn);
-                MySqlDataReader rdr = cmd.ExecuteReader();
+            PizzaDAO dao = new PizzaDAO();
+            List<Pizza> lista = dao.Listar();
 
-                Console.WriteLine("ID\tSabor\tPreço");
-                while (rdr.Read())
-                {
-                    Console.WriteLine($"{rdr.GetInt32("id")}\t{rdr.GetString("sabor")}\t{rdr.GetDouble("preco")}");
-                }
-                rdr.Close();
-                cn.Close();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro ao listar pizzas: " + ex.Message);
-            }
+            Console.WriteLine("\nID\tSabor\t\tPreço");
+
+            foreach (var p in lista)
+                Console.WriteLine($"{p.Id}\t{p.Sabor}\t{p.Preco}");
         }
 
         private static void CriarPizza()
         {
-            Console.Write("Sabor: ");
-            string sabor = Console.ReadLine();
-            Console.Write("Preço: ");
-            string precoStr = Console.ReadLine();
-            double preco;
-            if (!double.TryParse(precoStr, out preco))
-            {
-                Console.WriteLine("Preço inválido.");
-                return;
-            }
+            Pizza p = new Pizza();
 
-            try
-            {
-                MySqlConnection cn = databaseconfig.GetConnection();
-                string sql = "INSERT INTO pizzas (sabor, preco) VALUES (@sabor, @preco)";
-                MySqlCommand cmd = new MySqlCommand(sql, cn);
-                cmd.Parameters.AddWithValue("@sabor", sabor);
-                cmd.Parameters.AddWithValue("@preco", preco);
-                cmd.ExecuteNonQuery();
-                cn.Close();
-                Console.WriteLine("Pizza criada com sucesso.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro ao criar pizza: " + ex.Message);
-            }
+            Console.Write("Sabor: ");
+            p.Sabor = Console.ReadLine();
+
+            Console.Write("Preço: ");
+            p.Preco = double.Parse(Console.ReadLine());
+
+            PizzaDAO dao = new PizzaDAO();
+            dao.Criar(p);
+
+            Console.WriteLine("Pizza criada com sucesso!");
         }
 
         private static void EditarPizza()
         {
-            Console.Write("pizza a editar: ");
-            string idStr = Console.ReadLine();
-            int id;
-            if (!int.TryParse(idStr, out id))
+            Console.Write("ID da pizza: ");
+            int id = int.Parse(Console.ReadLine());
+
+            PizzaDAO dao = new PizzaDAO();
+            Pizza atual = dao.Buscar(id);
+
+            if (atual == null)
             {
-                Console.WriteLine("ID inválido.");
+                Console.WriteLine("Pizza não encontrada.");
                 return;
             }
 
-            try
-            {
-                MySqlConnection cn = databaseconfig.GetConnection();
-                string sqlSelect = "SELECT * FROM pizzas WHERE id = @id";
-                MySqlCommand cmdSelect = new MySqlCommand(sqlSelect, cn);
-                cmdSelect.Parameters.AddWithValue("@id", id);
-                MySqlDataReader rdr = cmdSelect.ExecuteReader();
+            Console.Write($"Novo sabor ({atual.Sabor}): ");
+            string sabor = Console.ReadLine();
+            if (sabor != "") atual.Sabor = sabor;
 
-                if (!rdr.Read())
-                {
-                    Console.WriteLine("Pizza não encontrada.");
-                    rdr.Close();
-                    cn.Close();
-                    return;
-                }
+            Console.Write($"Novo preço ({atual.Preco}): ");
+            string preco = Console.ReadLine();
+            if (preco != "") atual.Preco = double.Parse(preco);
 
-                string sabor = rdr.GetString("sabor");
-                double preco = rdr.GetDouble("preco");
-                rdr.Close();
+            dao.Editar(atual);
 
-                Console.WriteLine($"Sabor atual: {sabor}");
-                Console.Write("Novo sabor (enter para manter): ");
-                string novoSabor = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(novoSabor))
-                {
-                    novoSabor = sabor;
-                }
-                else
-                {
-                    novoSabor = novoSabor.Trim();
-                }
-
-                Console.WriteLine($"Preço atual: {preco}");
-                Console.Write("Novo preço (enter para manter): ");
-                string novoPrecoStr = Console.ReadLine();
-                double novoPreco;
-                if (string.IsNullOrWhiteSpace(novoPrecoStr)) novoPreco = preco;
-                else if (!double.TryParse(novoPrecoStr, out novoPreco))
-                {
-                    Console.WriteLine("Preço inválido.");
-                    cn.Close();
-                    return;
-                }
-
-                string sqlUpdate = "UPDATE pizzas SET sabor=@sabor, preco=@preco WHERE id=@id";
-                MySqlCommand cmdUpdate = new MySqlCommand(sqlUpdate, cn);
-                cmdUpdate.Parameters.AddWithValue("@sabor", novoSabor);
-                cmdUpdate.Parameters.AddWithValue("@preco", novoPreco);
-                cmdUpdate.Parameters.AddWithValue("@id", id);
-                cmdUpdate.ExecuteNonQuery();
-                cn.Close();
-
-                Console.WriteLine("Pizza atualizada com sucesso.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro ao editar pizza: " + ex.Message);
-            }
+            Console.WriteLine("Pizza atualizada!");
         }
     }
 }

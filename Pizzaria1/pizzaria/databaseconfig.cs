@@ -7,24 +7,22 @@ using MySql.Data.MySqlClient;
 
 namespace Pizzaria1.pizzaria
 {
-    public static class databaseconfig
+    using MySql.Data.MySqlClient;
+
+    namespace PizzariaApp
     {
-        public static String ConectionString = "server=localhost;user id=root;password=root;database=pizzaria;";
-
-
-        public static MySqlConnection GetConnection()
+        public static class DatabaseConfig
         {
-            try
+            public static string ConnectionString =
+                "server=localhost;user id=root;password=root;database=pizzaria;";
+
+            public static MySqlConnection GetConnection()
             {
-                MySqlConnection conexao = new MySqlConnection(ConectionString);
-                conexao.Open();
-                return conexao;
-            }
-            catch (MySqlException ex)
-            {
-                Console.WriteLine("erro ao conectar no banco de dados: " + ex.Message);
-                throw;
+                var conn = new MySqlConnection(ConnectionString);
+                conn.Open();
+                return conn;
             }
         }
-    }   
+    }
 }
+

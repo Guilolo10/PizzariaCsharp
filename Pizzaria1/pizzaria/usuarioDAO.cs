@@ -1,51 +1,46 @@
-﻿using System;
+﻿using MySql.Data.MySqlClient;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MySql.Data.MySqlClient;
 
 namespace Pizzaria1.pizzaria
 {
-    public class usuarioDAO
+    using global::PizzariaApp;
+    using MySql.Data.MySqlClient;
+
+    namespace PizzariaApp
     {
-        public usuario Login(string login, string senha)
+        public class UsuarioDAO
         {
-            try
+            public Usuario Login(string login, string senha)
             {
-                MySqlConnection conexao = databaseconfig.GetConnection();
-
-                string sql = "SELECT * FROM usuario WHERE Login = @login AND Senha = @senha";
-
-                MySqlCommand comando = new MySqlCommand(sql, conexao);
-                comando.Parameters.AddWithValue("@login", login);
-                comando.Parameters.AddWithValue("@senha", senha);
-
-                MySqlDataReader rdr = comando.ExecuteReader();
-
-                usuario u = null;
-
-                if (rdr.Read())
+                using (var conn = DatabaseConfig.GetConnection())
                 {
-                    u = new usuario();
-                    u.id = rdr.GetInt32("id");
-                    u.Login = rdr.GetString("Login");
-                    u.Senha = rdr.GetString("Senha");
+                    string sql = "SELECT * FROM usuario WHERE Login=@login AND Senha=@senha";
+                    MySqlCommand cmd = new MySqlCommand(sql, conn);
+
+                    cmd.Parameters.AddWithValue("@login", login);
+                    cmd.Parameters.AddWithValue("@senha", senha);
+
+                    MySqlDataReader rdr = cmd.ExecuteReader();
+
+                    if (rdr.Read())
+                    {
+                        return new Usuario()
+                        {
+                            Id = rdr.GetInt32("id"),
+                            Login = rdr.GetString("Login"),
+                            Senha = rdr.GetString("Senha")
+                        };
+                    }
+
+                    return null;
                 }
-
-                rdr.Close();
-                conexao.Close();
-
-                return u;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro ao realizar login: " + ex.Message);
-                return null;
             }
         }
-
-
     }
 }
+
 

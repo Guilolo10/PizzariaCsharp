@@ -95,12 +95,13 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="pizzaria\PizzaDAO.cs" />
     <Compile Include="pizzaria\ConsoleInterface.cs" />
     <Compile Include="pizzaria\databaseconfig.cs" />
     <Compile Include="pizzaria\pizza.cs" />
     <Compile Include="pizzaria\usuario.cs" />
     <Compile Include="pizzaria\usuarioDAO.cs" />
-    <Compile Include="Program.cs" />
+    <Compile Include="pizzaria\Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
